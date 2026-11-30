@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predictions League</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1"></script>
+<script src="config.js"></script>
+<style>
+/* VOICE: matchday banter, tidy enough to trust the numbers
+   IDEA: an old ground's scoreboard over a pools coupon, now a whole league of entrants
+   PICTURE: the scoreboard band: your points and position, huge, on mown-stripe pitch green
+   COLOUR and TYPE: pitch green, chalk white, red accent, gold numbers; Barlow Condensed numerals, Barlow text
+   LAYOUT: scoreboard band, league switcher, sticky tabs, cards grouped by week and day */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f5f1,#0c1411);--card:light-dark(#fff,#15201b);--ink:light-dark(#121a16,#eef2ee);
+  --mute:light-dark(#5b6660,#93a199);--line:light-dark(#dfe3dc,#26332c);
+  --pitch:#0f4a33;--pitch2:#125a3e;--chalk:#f6f7f2;--red:#d7262e;--gold:#e8b931;
+  --in:light-dark(#f4f5f1,#0f1814);--me:light-dark(#fff7dd,#2b2410);
+  --c1:#d7262e;--c2:light-dark(#1f7a52,#4cc38a);--c3:light-dark(#8a8f94,#9aa5a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.tab,.time,.big{font-family:"Barlow Condensed",Barlow,sans-serif}
+button,input,select{font:inherit}
+.board{background:repeating-linear-gradient(90deg,var(--pitch) 0 70px,var(--pitch2) 70px 140px);color:var(--chalk);padding:clamp(22px,4vw,40px) max(5vw,16px) 26px}
+.in{max-width:1000px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800}
+.sub{margin:2px 0 0;opacity:.85;font-size:15px}
+.acct{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}
+.btn{font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:0;cursor:pointer;background:var(--gold);color:#2a1f00}
+.btn.ghost{background:transparent;color:var(--chalk);border:2px solid rgba(255,255,255,.55)}
+.btn.dark{background:var(--pitch);color:var(--chalk)}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.panel{margin-top:18px;background:rgba(0,0,0,.28);padding:16px;border-radius:10px;max-width:560px}
+.panel[hidden]{display:none}
+.panel h3{margin:0 0 10px;font-size:22px;font-weight:700}
+.panel p{margin:0 0 10px;font-size:15px;opacity:.9}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.panel input{min-height:44px;padding:0 10px;border-radius:6px;border:0;background:#fff;color:#121a16;flex:1 1 200px}
+.panel label{display:block;font-size:14px;margin:6px 0 4px}
+.msg{font-size:14px;margin:8px 0 0}.msg:empty{display:none}
+.score{margin-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:#0a0f0d;border:3px solid #2b3a33;border-radius:10px;padding:16px clamp(10px,3vw,26px);box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.score[hidden]{display:none}
+.cell{text-align:center}.cell .k{font:700 clamp(15px,2.6vw,20px) "Barlow Condensed";text-transform:uppercase;letter-spacing:.05em;color:#cfd8d3}
+.cell .big{font-weight:800;font-size:clamp(46px,10vw,92px);line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+.cell .d{font-size:14px;color:#b9c4be}
+.lgbar{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lgbar select{min-height:44px;padding:0 10px;border-radius:8px;border:0;background:#fff;color:#121a16;max-width:100%}
+.code{font:700 18px "Barlow Condensed";letter-spacing:.12em;background:rgba(255,255,255,.14);padding:6px 10px;border-radius:6px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{max-width:1000px;margin:0 auto;display:flex;gap:4px;padding:0 max(5vw,16px);overflow-x:auto}
+.tab{flex:none;font-size:20px;font-weight:700;min-height:48px;padding:0 12px;border:0;background:none;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+main{max-width:1000px;margin:0 auto;padding:20px max(5vw,16px) 60px}
+.status{padding:14px 16px;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--mute);margin-bottom:16px}
+.status:empty{display:none}
+h2{font-size:22px;font-weight:700;margin:24px 0 10px;text-transform:uppercase;letter-spacing:.03em}
+.wk{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:28px 0 4px;padding:14px 16px;border-radius:10px;background:var(--pitch);color:var(--chalk)}
+.wk h2{margin:0;color:var(--chalk)}.wk .s{font-size:14px;opacity:.9}
+.cf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:560px}.cf span{flex:1 1 240px;font-size:15px}
+.fx{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.time{font-size:24px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.lg{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;padding:2px 7px;border-radius:4px;background:light-dark(#e9ecef,#22302a);color:var(--mute)}
+.lg.ch{background:light-dark(#fbe3e4,#3a1a1c);color:light-dark(#a51b22,#ff9ea2)}
+.teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;font-weight:600;font-size:17px}
+.teams .h{text-align:right}
+.res{font:800 26px "Barlow Condensed";background:var(--pitch);color:var(--chalk);border-radius:6px;padding:0 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.res.v{background:none;color:var(--mute);font-size:18px}
+.mine{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.mine b{font-weight:600;min-width:64px}
+.mine input,.adm input{width:52px;min-height:44px;font:700 20px "Barlow Condensed";text-align:center;border:2px solid var(--line);border-radius:6px;background:var(--in);color:var(--ink)}
+.sc{font:700 22px "Barlow Condensed";font-variant-numeric:tabular-nums}
+.muted{color:var(--mute);font-size:14px}
+.badge{margin-left:auto;font:700 14px Barlow;padding:3px 9px;border-radius:999px;background:light-dark(#eceeea,#26332c);color:var(--mute);white-space:nowrap}
+.badge.p3{background:var(--gold);color:#2a1f00}.badge.p1{background:light-dark(#d5ecdd,#1d4a33);color:light-dark(#0f4a33,#9fe0b8)}
+.lk{font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+details.others{grid-column:2;margin-top:8px;font-size:15px}
+details.others summary{cursor:pointer;color:var(--mute);min-height:32px}
+.olist{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 16px;padding:6px 0}
+.olist div{display:flex;gap:8px;justify-content:space-between}.olist .p3{color:light-dark(#8a6a00,var(--gold));font-weight:700}
+.adm{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--me);font-size:14px}
+.addfx{margin:34px 0 0;padding:16px;border:1px dashed var(--line);border-radius:10px}
+.addfx h3{margin:0 0 10px;font-size:20px;text-transform:uppercase}
+.addfx form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.addfx label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.addfx input,.addfx select{min-height:44px;padding:0 10px;border-radius:6px;border:2px solid var(--line);background:var(--in);color:var(--ink)}
+.scroll{overflow-x:auto}
+.lt{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-variant-numeric:tabular-nums;min-width:520px}
+.lt th,.lt td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.lt th{font:700 14px "Barlow Condensed";text-transform:uppercase;letter-spacing:.04em;color:var(--mute);background:light-dark(#eef0ea,#1b2822)}
+.lt .tm{text-align:left;font-weight:600;white-space:normal;min-width:140px}.lt .ps{text-align:center;width:40px;font-weight:700}
+.lt .pt{font:800 18px "Barlow Condensed"}.lt tr.you td{background:var(--me)}
+.lt tr.top td:first-child{box-shadow:inset 4px 0 0 var(--gold)}.lt tr.rel td:first-child{box-shadow:inset 4px 0 0 var(--red)}
+.up{color:light-dark(#1f7a52,#4cc38a);font-weight:700}.dn{color:var(--red);font-weight:700}.eq{color:var(--gold);font-weight:700}
+.segs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px;align-items:center}
+.sg{font-weight:600;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.sg[aria-pressed=true]{background:var(--pitch);border-color:var(--pitch);color:var(--chalk)}
+.segs select{min-height:44px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px}
+.tnote{color:var(--mute);font-size:15px;margin:6px 0 14px;max-width:70ch}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.chart h3{margin:0 0 2px;font-size:20px;text-transform:uppercase}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-bottom:6px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig .none{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+.empty{color:var(--mute);padding:24px 0}
+.welcome{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin:10px 0}
+.welcome h2{margin-top:0}
+@media(max-width:700px){.charts{grid-template-columns:1fr}}
+@media(max-width:600px){.fx{grid-template-columns:1fr}.mine,.adm,details.others{grid-column:1}.fx .when{display:flex;gap:10px;align-items:baseline;margin-bottom:8px}.teams{font-size:16px}.score{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}}
+</style>
+</head>
+<body>
+<header class="board"><div class="in">
+  <div class="top">
+    <div><h1>Predictions League</h1><p class="sub">Premier League and Boro score predictions with your mates</p></div>
+    <div class="acct" id="acct"></div>
+  </div>
+
+  <form class="panel" id="login" hidden>
+    <h3>Sign in or create an account</h3>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="email" required>
+    <label for="pw">Password (6+ characters)</label><input id="pw" type="password" autocomplete="current-password" minlength="6" required>
+    <div class="row" style="margin-top:12px"><button class="btn" type="submit">Sign in</button><button class="btn ghost" type="button" id="signup">Create account</button><button class="btn ghost" type="button" id="lcancel">Cancel</button></div>
+    <p class="msg" id="lmsg" role="status"></p>
+  </form>
+
+  <form class="panel" id="nameform" hidden>
+    <h3>Pick a display name</h3>
+    <p>This is what other players see in league tables.</p>
+    <div class="row"><input id="dn" maxlength="24" minlength="2" required autocomplete="nickname"><button class="btn" type="submit">Save</button></div>
+    <p class="msg" id="nmsg" role="status"></p>
+  </form>
+
+  <div id="lgbar" class="lgbar" hidden></div>
+  <form class="panel" id="lgpanel" hidden>
+    <h3>Create or join a league</h3>
+    <label for="lname">New league name</label>
+    <div class="row"><input id="lname" maxlength="40" placeholder="e.g. Work lot"><button class="btn" type="button" id="mkleague">Create</button></div>
+    <label for="lcode">Or join with an invite code</label>
+    <div class="row"><input id="lcode" maxlength="6" placeholder="e.g. K7PQ2M" style="text-transform:uppercase"><button class="btn" type="button" id="jnleague">Join</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" type="button" id="lgclose">Close</button></div>
+    <p class="msg" id="gmsg" role="status"></p>
+  </form>
+
+  <div class="score" id="score" hidden aria-live="polite">
+    <div class="cell"><div class="k">Your points</div><div class="big" id="sPts">0</div><div class="d" id="sDet">–</div></div>
+    <div class="cell"><div class="k">Position</div><div class="big" id="sPos">–</div><div class="d" id="sOf">–</div></div>
+    <div class="cell"><div class="k">Leader</div><div class="big" id="sLead">0</div><div class="d" id="sLeadN">–</div></div>
+  </div>
+</div></header>
+<nav><div class="tabs" role="tablist">
+  <button class="tab" role="tab" data-v="up">Picks</button>
+  <button class="tab" role="tab" data-v="res">Results</button>
+  <button class="tab" role="tab" data-v="tbl">League</button>
+  <button class="tab" role="tab" data-v="chart">Charts</button>
+  <button class="tab" role="tab" data-v="pl">Premier League table</button>
+</div></nav>
+<main>
+  <div class="status" id="status">Loading…</div>
+  <div id="list"></div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cfg=window.EVT_CONFIG||{},st=$("#status");
+let db=null,session=null,me=null,isAdmin=false,leagues=[],cur=null,members=[],fixtures=[],preds={},locks={},view="up",confirmWk=null,plWho="actual",chartN=5;
+const V={"#picks":"up","#results":"res","#league":"tbl","#charts":"chart","#table":"pl"},VH={up:"#picks",res:"#results",tbl:"#league",chart:"#charts",pl:"#table"};
+view=V[location.hash]||"up";
+let pendingJoin=(new URLSearchParams(location.search).get("join")||"").toUpperCase().slice(0,6);
+try{if(!pendingJoin)pendingJoin=sessionStorage.getItem("plJoin")||"";else sessionStorage.setItem("plJoin",pendingJoin)}catch(e){}
+
+/* ---------- helpers ---------- */
+const ko=f=>new Date(`${f.date}T${f.time||"12:00"}:00`);
+const started=f=>Date.now()>=ko(f).getTime();
+const hasScore=f=>Number.isFinite(f.hs)&&Number.isFinite(f.as);
+const weekOf=d=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()-((x.getDay()+6)%7));return x.toISOString().slice(0,10)};
+const pick=(fid,u)=>preds[fid+"|"+u]||null;
+const pts=(f,p)=>{if(!hasScore(f)||!p)return null;if(p.h===f.hs&&p.a===f.as)return 3;return Math.sign(p.h-p.a)===Math.sign(f.hs-f.as)?1:0};
+const locked=(wk,u)=>!!locks[wk+"|"+u];
+const nameOf=u=>(members.find(m=>m.id===u)||{}).name||"?";
+const dayName=d=>new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+const shortDate=d=>new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const toFx=r=>({id:r.id,date:r.match_date,time:r.kick_off||"",league:r.league,home:r.home,away:r.away,hs:r.home_score??undefined,as:r.away_score??undefined});
+async function all(q){let out=[],from=0;for(;;){const {data,error}=await q().range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out;from+=1000}}
+
+/* ---------- scoring ---------- */
+function standings(){
+  const rows=members.map(m=>({id:m.id,name:m.name,pts:0,ex:0,rs:0,played:0,last:0}));
+  const byId=new Map(rows.map(r=>[r.id,r]));
+  const scored=fixtures.filter(hasScore),lastWk=scored.length?weekOf(scored.map(f=>f.date).sort().pop()):null;
+  for(const f of scored)for(const r of rows){const s=pts(f,pick(f.id,r.id));if(s===null)continue;r.played++;r.pts+=s;if(s===3)r.ex++;if(s===1)r.rs++;if(weekOf(f.date)===lastWk)r.last+=s}
+  rows.sort((a,b)=>b.pts-a.pts||b.ex-a.ex||a.name.localeCompare(b.name));
+  let pos=0,prev=null;rows.forEach((r,i)=>{if(!prev||r.pts!==prev.pts||r.ex!==prev.ex)pos=i+1;r.pos=pos;prev=r});
+  return {rows,byId,lastWk};
+}
+function weekly(){
+  const wks=[...new Set(fixtures.filter(hasScore).map(f=>weekOf(f.date)))].sort();
+  const per=new Map(members.map(m=>[m.id,wks.map(()=>0)]));
+  for(const f of fixtures.filter(hasScore)){const i=wks.indexOf(weekOf(f.date));for(const m of members){const s=pts(f,pick(f.id,m.id));if(s)per.get(m.id)[i]+=s}}
+  return {wks,per};
+}
+
+/* ---------- header ---------- */
+function renderAcct(){
+  const a=$("#acct");
+  if(!session)a.innerHTML=`<button class="btn" id="showlogin" type="button">Sign in</button>`;
+  else a.innerHTML=`<span>${me?`Signed in as <b>${esc(me.name)}</b>${isAdmin?" (admin)":""}`:esc(session.user.email)}</span><button class="btn ghost" id="signout" type="button">Sign out</button>`;
+  $("#nameform").hidden=!(session&&!me);
+  const bar=$("#lgbar");bar.hidden=!(session&&me);
+  if(session&&me){
+    const opts=leagues.map(l=>`<option value="${esc(l.id)}"${cur&&cur.id===l.id?" selected":""}>${esc(l.name)}</option>`).join("");
+    bar.innerHTML=(leagues.length?`<label for="lgsel" class="sub" style="margin:0">League</label><select id="lgsel">${opts}</select>`:"")+
+      (cur?`<span class="code" title="Invite code">${esc(cur.code)}</span><button class="btn ghost" type="button" id="copyinv">Copy invite link</button>`:"")+
+      `<button class="btn ghost" type="button" id="openlg">${leagues.length?"New / join league":"Create or join a league"}</button>`+
+      (cur?`<button class="btn ghost" type="button" id="leave">${cur.owner_id===me.id?"Delete league":"Leave league"}</button>`:"");
+  }
+}
+function renderScore(){
+  const box=$("#score");if(!(me&&cur)){box.hidden=true;return}
+  const {rows,byId}=standings(),r=byId.get(me.id);box.hidden=false;
+  $("#sPts").textContent=r?r.pts:0;$("#sDet").textContent=r?`${r.ex} exact · ${r.rs} results`:"–";
+  $("#sPos").textContent=r?ordinal(r.pos):"–";$("#sOf").textContent=`of ${rows.length} in ${cur.name}`;
+  $("#sLead").textContent=rows[0]?rows[0].pts:0;$("#sLeadN").textContent=rows[0]?rows.filter(x=>x.pos===1).map(x=>x.name).join(", "):"–";
+}
+const ordinal=n=>n+(["th","st","nd","rd"][(n%100>10&&n%100<14)?0:n%10<4?n%10:0]);
+
+/* ---------- views ---------- */
+function render(){
+  renderAcct();renderScore();
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.v===view));
+  if(view==="pl")return renderPL();
+  if(!session){if(view!=="pl"){$("#list").innerHTML=`<div class="welcome"><h2>Play the season with your mates</h2><p>Predict every Premier League and Boro game. 3 points for an exact score, 1 for the right result. Make a league, share the code, and see who's best by May.</p><p><button class="btn dark" type="button" id="cta">Sign in or create an account</button></p><p class="muted">You can look at the real Premier League table without signing in.</p></div>`}return}
+  if(!me){$("#list").innerHTML=`<p class="empty">Choose a display name above to get started.</p>`;return}
+  if(!cur){$("#list").innerHTML=`<div class="welcome"><h2>Join or start a league</h2><p>Got an invite code from a mate? Use <b>Create or join a league</b> above. Or make your own league and share its code.</p><p><button class="btn dark" type="button" id="cta2">Create or join a league</button></p></div>`;return}
+  if(view==="tbl")return renderTable();
+  if(view==="chart")return renderCharts();
+  renderFixtures(view==="res");
+}
+function othersHtml(f){
+  const list=members.filter(m=>m.id!==me.id).map(m=>({m,p:pick(f.id,m.id)})).filter(x=>x.p);
+  if(!list.length)return"";
+  return `<details class="others"><summary>League picks (${list.length})</summary><div class="olist">${list.map(({m,p})=>{const s=pts(f,p);return `<div class="${s===3?"p3":""}"><span>${esc(m.name)}</span><span>${p.h}–${p.a}${s===null?"":` · ${s}`}</span></div>`}).join("")}</div></details>`;
+}
+function mineHtml(f){
+  const wk=weekOf(f.date),open=!started(f)&&!hasScore(f),lk=locked(wk,me.id),p=pick(f.id,me.id),s=pts(f,p);
+  let body;
+  if(open&&!lk)body=`<input inputmode="numeric" maxlength="2" aria-label="Your ${esc(f.home)} goals" data-f="${esc(f.id)}" data-s="h" value="${p?p.h:""}"><span>–</span><input inputmode="numeric" maxlength="2" aria-label="Your ${esc(f.away)} goals" data-f="${esc(f.id)}" data-s="a" value="${p?p.a:""}"><span class="muted" id="sv-${esc(f.id)}"></span>`;
+  else if(!p)body=`<span class="muted">No pick</span>`;
+  else body=`<span class="sc">${p.h}–${p.a}</span>${open&&lk?`<span class="lk">Locked</span>`:""}`;
+  return `<div class="mine"><b>You</b>${body}${s===null?"":`<span class="badge p${s}">${s} pt${s===1?"":"s"}</span>`}</div>`;
+}
+function weekBar(wk){
+  const openFx=fixtures.filter(f=>weekOf(f.date)===wk&&!hasScore(f)&&!started(f));
+  const nLocked=members.filter(m=>locked(wk,m.id)).length;
+  let act="";
+  if(!locked(wk,me.id)&&openFx.length){
+    const n=openFx.filter(f=>pick(f.id,me.id)).length;
+    act=confirmWk===wk?`<div class="cf"><span>Lock in ${n} of ${openFx.length} picks? You can't change them after this.${n<openFx.length?" Games without a pick score 0.":""}</span><button class="btn" type="button" data-lock="${wk}">Lock in</button><button class="btn ghost" type="button" data-cancel>Cancel</button></div>`
+      :`<button class="btn" type="button" data-ask="${wk}">Submit my picks</button>`;
+  }else if(locked(wk,me.id))act=`<span><b>Your picks are locked in.</b> You can see the picks of anyone else who has locked in.</span>`;
+  return `<div class="wk"><div><h2>Week of ${esc(dayName(wk).replace(/^\w+ /,""))}</h2><div class="s">${nLocked} of ${members.length} players submitted</div></div>${act}</div>`;
+}
+function renderFixtures(res){
+  let list=fixtures.filter(f=>res?hasScore(f):!hasScore(f));
+  list.sort((a,b)=>ko(a)-ko(b)||a.home.localeCompare(b.home));if(res)list.reverse();
+  if(!res)list=list.filter(f=>ko(f)-Date.now()<21*864e5);
+  let html="",lastWk=null,lastDay=null;
+  for(const f of list){
+    const wk=weekOf(f.date);if(!res&&wk!==lastWk){html+=weekBar(wk);lastWk=wk;lastDay=null}
+    if(f.date!==lastDay){html+=`<h2>${esc(dayName(f.date))}</h2>`;lastDay=f.date}
+    html+=`<article class="fx"><div class="when"><div class="time">${esc(f.time||"TBC")}</div><span class="lg${f.league==="Premier League"?"":" ch"}">${esc(f.league)}</span></div>
+      <div class="teams"><span class="h">${esc(f.home)}</span>${hasScore(f)?`<span class="res">${f.hs}–${f.as}</span>`:`<span class="res v">v</span>`}<span>${esc(f.away)}</span></div>
+      ${mineHtml(f)}${othersHtml(f)}
+      ${isAdmin&&started(f)&&!hasScore(f)?`<div class="adm"><span>Enter final score</span><input inputmode="numeric" maxlength="2" aria-label="${esc(f.home)} goals" data-sc="${esc(f.id)}" data-s="h"><span>–</span><input inputmode="numeric" maxlength="2" aria-label="${esc(f.away)} goals" data-sc="${esc(f.id)}" data-s="a"><button class="btn dark" type="button" data-savescore="${esc(f.id)}">Save score</button></div>`:""}
+    </article>`;
+  }
+  if(!html)html=`<p class="empty">${res?"No results yet.":"No upcoming fixtures yet – new ones are added every Sunday night."}</p>`;
+  if(!res&&isAdmin)html+=`<section class="addfx"><h3>Add a fixture</h3><p class="tnote">The weekly update adds Premier League and Boro Championship games by itself. Use this for cup games.</p>
+    <form id="addfx"><label>Date<input type="date" name="d" required></label><label>Kick-off (UK)<input type="time" name="t"></label>
+    <label>Competition<select name="l"><option>FA Cup</option><option>Carabao Cup</option><option>Championship</option><option>Premier League</option><option>Other</option></select></label>
+    <label>Home team<input name="h" required></label><label>Away team<input name="a" required></label><button class="btn dark" type="submit">Add fixture</button></form></section>`;
+  $("#list").innerHTML=html;
+}
+function renderTable(){
+  const {rows,lastWk}=standings();
+  $("#list").innerHTML=`<p class="tnote">${esc(cur.name)}: ${rows.length} player${rows.length===1?"":"s"}. Invite more with code <b>${esc(cur.code)}</b>.${lastWk?` "Last week" is the week of ${esc(shortDate(lastWk))}.`:""}</p>
+  <div class="scroll"><table class="lt"><thead><tr><th>#</th><th class="tm">Player</th><th>Played</th><th>Exact</th><th>Results</th><th>Last week</th><th>Pts</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr class="${r.id===me.id?"you":""}"><td class="ps">${r.pos}</td><td class="tm">${esc(r.name)}${r.id===me.id?" (you)":""}</td><td>${r.played}</td><td>${r.ex}</td><td>${r.rs}</td><td>${r.last}</td><td class="pt">${r.pts}</td></tr>`).join("")}
+  </tbody></table></div><p class="tnote">Ties are split by exact scores. Points only count for games you picked.</p>`;
+}
+function renderCharts(){
+  $("#list").innerHTML=`<div class="charts">
+    <div class="chart"><h3>Your points per week</h3><div class="key"><span><i style="background:var(--c1)"></i>You</span><span><i style="background:var(--c3)"></i>League average</span><span><i style="background:var(--c2)"></i>Best that week</span></div><div class="fig" id="fW"></div></div>
+    <div class="chart"><h3>Running total</h3><div class="key"><span><i style="background:var(--c1)"></i>You</span><span><i style="background:var(--c2)"></i>Leader</span><span><i style="background:var(--c3)"></i>League average</span></div><div class="fig" id="fC"></div></div></div>
+    <p class="tnote">The average counts everyone in ${esc(cur.name)}, including weeks they didn't play.</p>`;
+  drawCharts();chartRO.disconnect();chartRO.observe($("#fW"));chartRO.observe($("#fC"));
+}
+const chartRO=new ResizeObserver(()=>drawCharts());
+function axis(W,H,L,B,top){const step=top<=6?1:top<=12?2:top<=30?5:top<=60?10:top<=150?25:50;let s="";for(let v=0;v<=top;v+=step){const y=H-B-(v/top)*(H-B-10);s+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`}return s}
+function drawCharts(){
+  const fw=$("#fW"),fc=$("#fC");if(!fw||!fc||!me||!cur)return;
+  const {wks,per}=weekly();
+  if(!wks.length){fw.innerHTML=fc.innerHTML=`<div class="none">No results yet</div>`;return}
+  const n=wks.length,mine=per.get(me.id)||wks.map(()=>0),all=[...per.values()];
+  const avg=wks.map((_,i)=>all.reduce((s,a)=>s+a[i],0)/all.length),best=wks.map((_,i)=>Math.max(...all.map(a=>a[i])));
+  {const W=fw.clientWidth,H=fw.clientHeight,L=28,B=24,top=Math.max(3,...best),gw=(W-L)/n,bw=Math.min(16,gw*.28),y=v=>H-B-(v/top)*(H-B-10),ls=Math.max(1,Math.ceil(n/(W<420?4:7)));
+    let g=axis(W,H,L,B,top);
+    wks.forEach((w,i)=>{const cx=L+gw*i+gw/2;
+      g+=`<rect x="${cx-bw/2}" y="${y(mine[i])}" width="${bw}" height="${H-B-y(mine[i])}" rx="3" fill="var(--c1)"><title>You: ${mine[i]}</title></rect>`;
+      if(i%ls===0)g+=`<text x="${cx}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(shortDate(w))}</text>`});
+    for(const [s,c,d] of [[avg,"var(--c3)","4 3"],[best,"var(--c2)",""]])g+=`<polyline fill="none" stroke="${c}" stroke-width="2.5" ${d?`stroke-dasharray="${d}"`:""} points="${s.map((v,i)=>(L+gw*i+gw/2)+","+y(v)).join(" ")}"/>`;
+    fw.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Your points per week">${g}</svg>`}
+  {const cum=a=>{let t=0;return a.map(v=>t+=v)},cm=cum(mine),cavg=cum(avg),tots=all.map(cum),leadIdx=tots.reduce((b,a,i)=>a[n-1]>tots[b][n-1]?i:b,0),cl=tots[leadIdx];
+    const W=fc.clientWidth,H=fc.clientHeight,L=34,B=24,R=14,raw=Math.max(3,cl[n-1],cm[n-1]),top=Math.ceil(raw/10)*10||10,x=i=>n===1?(L+W-R)/2:L+8+(i/(n-1))*(W-L-R-16),y=v=>H-B-(v/top)*(H-B-10),ls=Math.max(1,Math.ceil(n/(W<420?4:7)));
+    let g=axis(W,H,L,B,top);
+    for(const [s,c,d] of [[cavg,"var(--c3)","4 3"],[cl,"var(--c2)",""],[cm,"var(--c1)",""]]){g+=`<polyline fill="none" stroke="${c}" stroke-width="3" ${d?`stroke-dasharray="${d}"`:""} points="${s.map((v,i)=>x(i)+","+y(v)).join(" ")}"/>`;g+=`<text x="${x(n-1)}" y="${y(s[n-1])-8}" text-anchor="end" font-size="12" font-weight="700" fill="${c}">${Math.round(s[n-1])}</text>`}
+    wks.forEach((w,i)=>{if((i%ls===0&&n-1-i>=ls/2)||i===n-1)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(shortDate(w))}</text>`});
+    fc.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Running total">${g}</svg>`}
+}
+function leagueTable(score){
+  const t=new Map(),row=n=>{if(!t.has(n))t.set(n,{n,p:0,w:0,d:0,l:0,gf:0,ga:0});return t.get(n)};
+  for(const f of fixtures){if(f.league!=="Premier League")continue;row(f.home);row(f.away);if(!hasScore(f))continue;const s=score(f);if(!s)continue;
+    for(const [n,gf,ga] of [[f.home,s[0],s[1]],[f.away,s[1],s[0]]]){const r=row(n);r.p++;r.gf+=gf;r.ga+=ga;if(gf>ga)r.w++;else if(gf===ga)r.d++;else r.l++}}
+  return [...t.values()].map(r=>({...r,gd:r.gf-r.ga,pts:r.w*3+r.d})).sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf||a.n.localeCompare(b.n));
+}
+function renderPL(){
+  const actual=leagueTable(f=>[f.hs,f.as]),apos=new Map(actual.map((r,i)=>[r.n,i+1]));
+  const canPred=!!(me&&cur);if(!canPred)plWho="actual";
+  const who=plWho,rows=who==="actual"?actual:leagueTable(f=>{const p=pick(f.id,who);return p?[p.h,p.a]:null});
+  const sel=canPred?`<button type="button" class="sg" data-pl="actual" aria-pressed="${who==="actual"}">Actual table</button><button type="button" class="sg" data-pl="${esc(me.id)}" aria-pressed="${who===me.id}">My predicted table</button>
+    <select id="plsel" aria-label="Another player's predicted table"><option value="">Another player's…</option>${members.filter(m=>m.id!==me.id).map(m=>`<option value="${esc(m.id)}"${who===m.id?" selected":""}>${esc(m.name)}</option>`).join("")}</select>`:"";
+  let spot=0;rows.forEach((r,i)=>{if(apos.get(r.n)===i+1)spot++});
+  const note=who==="actual"?`Worked out from the ${fixtures.filter(f=>f.league==="Premier League"&&hasScore(f)).length} Premier League results on this site.`
+    :`The table if every played game had finished exactly as ${who===me.id?"you":nameOf(who)} predicted. ${spot} of ${rows.length} teams are in their real position.`;
+  $("#list").innerHTML=`<div class="segs">${sel}</div><p class="tnote">${esc(note)}</p><div class="scroll"><table class="lt"><thead><tr><th>#</th><th class="tm">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th>${who==="actual"?"":"<th>Real</th>"}</tr></thead><tbody>
+  ${rows.map((r,i)=>{const pos=i+1,a=apos.get(r.n),d=a-pos,cls=pos<=4?"top":pos>=rows.length-2?"rel":"";
+    return `<tr class="${cls}"><td class="ps">${pos}</td><td class="tm">${esc(r.n)}</td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf}</td><td>${r.ga}</td><td>${r.gd>0?"+":""}${r.gd}</td><td class="pt">${r.pts}</td>${who==="actual"?"":`<td>${a}${d===0?` <span class="eq">✓</span>`:` <span class="${d>0?"up":"dn"}">${d>0?"▲":"▼"}${Math.abs(d)}</span>`}</td>`}</tr>`}).join("")}
+  </tbody></table></div>`;
+}
+
+/* ---------- data ---------- */
+async function loadFixtures(){const rows=await all(()=>db.from("fixtures").select("*").order("match_date"));fixtures=rows.map(toFx)}
+async function loadLeague(){
+  members=[];preds={};locks={};
+  if(!cur){if(me){const mine=await all(()=>db.from("preds").select("fixture_id,user_id,h,a").eq("user_id",me.id));for(const r of mine)preds[r.fixture_id+"|"+r.user_id]={h:r.h,a:r.a}}return}
+  const mem=await all(()=>db.from("members").select("user_id,profiles(display_name)").eq("league_id",cur.id));
+  members=mem.map(m=>({id:m.user_id,name:(m.profiles&&m.profiles.display_name)||"?"}));
+  const ids=members.map(m=>m.id);
+  const pr=await all(()=>db.from("preds").select("fixture_id,user_id,h,a").in("user_id",ids));
+  for(const r of pr)preds[r.fixture_id+"|"+r.user_id]={h:r.h,a:r.a};
+  const lk=await all(()=>db.from("locks").select("week,user_id").in("user_id",ids));
+  for(const r of lk)locks[r.week+"|"+r.user_id]=true;
+}
+async function loadAll(){
+  try{
+    await loadFixtures();
+    if(session&&me){
+      leagues=await all(()=>db.from("leagues").select("*").order("created_at"));
+      let want=null;try{want=localStorage.getItem("plLeague")}catch(e){}
+      cur=leagues.find(l=>l.id===(cur&&cur.id))||leagues.find(l=>l.id===want)||leagues[0]||null;
+    }else{leagues=[];cur=null}
+    await loadLeague();
+    st.textContent=session?"":(pendingJoin?`You've been invited to join a league (code ${pendingJoin}). Sign in or create an account and it'll be ready to join.`:"Sign in to make picks and join a league.");
+  }catch(e){st.textContent="Couldn't load the data – check config.js and your connection. ("+(e.message||e)+")"}
+  const a=document.activeElement;if(a&&a.matches("#list input,#list select"))return renderScore();
+  render();
+}
+async function whoAmI(s){
+  session=s;me=null;isAdmin=false;
+  if(s){const {data}=await db.from("profiles").select("id,display_name").eq("id",s.user.id).maybeSingle();if(data)me={id:data.id,name:data.display_name};
+    const r=await db.rpc("am_i_admin");isAdmin=!!r.data}
+  await loadAll();
+  if(me&&pendingJoin)openLeaguePanel(pendingJoin);
+}
+
+/* ---------- actions ---------- */
+const pending={};
+async function save(fid){
+  const v={};document.querySelectorAll(`input[data-f="${CSS.escape(fid)}"]`).forEach(i=>v[i.dataset.s]=i.value.trim());
+  const sv=document.getElementById("sv-"+fid);
+  if(v.h===""||v.a===""){if(sv)sv.textContent="";return}
+  const h=+v.h,a=+v.a,old=pick(fid,me.id);if(old&&old.h===h&&old.a===a)return;
+  if(pending[fid])return;pending[fid]=1;if(sv)sv.textContent="Saving…";
+  const {error}=await db.from("preds").upsert({fixture_id:fid,user_id:me.id,h,a,updated_at:new Date().toISOString()},{onConflict:"fixture_id,user_id"});
+  if(error){if(sv)sv.textContent="Couldn't save – it may have kicked off or been locked"}else{preds[fid+"|"+me.id]={h,a};if(sv)sv.textContent="Saved ✓"}
+  delete pending[fid];
+}
+async function lockWeek(wk){
+  const ids=[...new Set([...document.querySelectorAll("input[data-f]")].map(i=>i.dataset.f))].filter(id=>{const f=fixtures.find(x=>x.id===id);return f&&weekOf(f.date)===wk});
+  for(const id of ids)await save(id);
+  const {error}=await db.from("locks").insert({week:wk,user_id:me.id});
+  if(error&&error.code!=="23505")st.textContent="Couldn't lock your picks – try again.";else confirmWk=null;
+  await loadAll();
+}
+function openLeaguePanel(code){$("#lgpanel").hidden=false;if(code)$("#lcode").value=code;$("#gmsg").textContent=code?"Press Join to join this league.":"";($("#lcode").value?$("#jnleague"):$("#lname")).focus()}
+function doneJoin(){pendingJoin="";try{sessionStorage.removeItem("plJoin")}catch(e){}if(location.search)history.replaceState(null,"",location.pathname+location.hash)}
+
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.id==="showlogin"||t.id==="cta"){$("#login").hidden=false;$("#em").focus()}
+  else if(t.id==="lcancel")$("#login").hidden=true;
+  else if(t.id==="signout")await db.auth.signOut();
+  else if(t.id==="openlg"||t.id==="cta2")openLeaguePanel("");
+  else if(t.id==="lgclose")$("#lgpanel").hidden=true;
+  else if(t.id==="mkleague"){const n=$("#lname").value.trim();if(n.length<2){$("#gmsg").textContent="Give the league a name (2+ characters).";return}
+    const {data,error}=await db.rpc("create_league",{p_name:n});if(error){$("#gmsg").textContent=error.message;return}
+    cur=data;try{localStorage.setItem("plLeague",data.id)}catch(e){}$("#lgpanel").hidden=true;$("#lname").value="";await loadAll();st.textContent=`League created. Share the code ${data.code} or use "Copy invite link".`}
+  else if(t.id==="jnleague"){const c=$("#lcode").value.trim().toUpperCase();if(c.length!==6){$("#gmsg").textContent="Invite codes are 6 characters.";return}
+    const {data,error}=await db.rpc("join_league",{p_code:c});if(error){$("#gmsg").textContent=error.message;return}
+    cur=data;try{localStorage.setItem("plLeague",data.id)}catch(e){}doneJoin();$("#lgpanel").hidden=true;$("#lcode").value="";await loadAll();st.textContent=`You've joined ${data.name}.`}
+  else if(t.id==="copyinv"){const link=`${location.origin}${location.pathname}?join=${cur.code}`;
+    try{await navigator.clipboard.writeText(link);t.textContent="Link copied ✓"}catch(err){st.textContent="Invite link: "+link}}
+  else if(t.id==="leave"){
+    if(!t.dataset.sure){t.dataset.sure="1";t.textContent=cur.owner_id===me.id?"Tap again to delete it for everyone":"Tap again to leave";return}
+    const q=cur.owner_id===me.id?db.from("leagues").delete().eq("id",cur.id):db.from("members").delete().eq("league_id",cur.id).eq("user_id",me.id);
+    const {error}=await q;if(error)st.textContent="Couldn't do that: "+error.message;cur=null;await loadAll()}
+  else if(t.dataset.ask){confirmWk=t.dataset.ask;render()}
+  else if(t.hasAttribute("data-cancel")){confirmWk=null;render()}
+  else if(t.dataset.lock){t.disabled=true;lockWeek(t.dataset.lock)}
+  else if(t.dataset.pl){plWho=t.dataset.pl;renderPL()}
+  else if(t.dataset.savescore){const id=t.dataset.savescore,v={};document.querySelectorAll(`input[data-sc="${CSS.escape(id)}"]`).forEach(i=>v[i.dataset.s]=i.value.trim());
+    if(!/^\d+$/.test(v.h||"")||!/^\d+$/.test(v.a||""))return;t.disabled=true;
+    const {error}=await db.from("fixtures").update({home_score:+v.h,away_score:+v.a,updated_at:new Date().toISOString()}).eq("id",id);if(error){t.disabled=false;t.textContent="Couldn't save"}else loadAll()}
+  else if(t.dataset.v){view=t.dataset.v;try{history.replaceState(null,"",location.pathname+location.search+VH[view])}catch(err){}render()}
+});
+document.addEventListener("change",e=>{
+  if(e.target.id==="lgsel"){cur=leagues.find(l=>l.id===e.target.value)||null;try{localStorage.setItem("plLeague",cur.id)}catch(err){}loadLeague().then(render)}
+  else if(e.target.id==="plsel"&&e.target.value){plWho=e.target.value;renderPL()}
+  else{const i=e.target.closest("input[data-f]");if(i)save(i.dataset.f)}
+});
+document.addEventListener("input",e=>{const i=e.target.closest("input[data-f],input[data-sc]");if(i){i.value=i.value.replace(/\D/g,"");if(i.dataset.f&&i.dataset.s==="h"&&i.value)i.parentElement.querySelector('input[data-s="a"]')?.focus()}});
+document.addEventListener("submit",async e=>{
+  if(e.target.id==="login"){e.preventDefault();$("#lmsg").textContent="Signing in…";
+    const {error}=await db.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});
+    if(error)$("#lmsg").textContent="That didn't work: "+error.message;else{$("#lmsg").textContent="";$("#login").hidden=true}}
+  else if(e.target.id==="nameform"){e.preventDefault();const n=$("#dn").value.trim();
+    const {error}=await db.from("profiles").insert({id:session.user.id,display_name:n});
+    if(error){$("#nmsg").textContent=error.code==="23505"?"Someone already has that name – try another.":"Couldn't save: "+error.message;return}
+    whoAmI(session)}
+  else if(e.target.id==="addfx"){e.preventDefault();const fd=new FormData(e.target),d=fd.get("d"),hm=fd.get("h").trim(),aw=fd.get("a").trim(),sl=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+    const {error}=await db.from("fixtures").insert({id:`${d}-${sl(hm)}-${sl(aw)}`,match_date:d,kick_off:fd.get("t")||null,league:fd.get("l"),home:hm,away:aw});
+    if(error)st.textContent="Couldn't add it: "+error.message;else{e.target.reset();loadAll()}}
+});
+$("#signup").addEventListener("click",async()=>{
+  if(!$("#login").reportValidity())return;$("#lmsg").textContent="Creating account…";
+  const {data,error}=await db.auth.signUp({email:$("#em").value.trim(),password:$("#pw").value,options:{emailRedirectTo:location.origin+location.pathname+(pendingJoin?`?join=${pendingJoin}`:"")}});
+  $("#lmsg").textContent=error?"That didn't work: "+error.message:(data.session?"Account created – you're signed in.":"Account created. Click the link in the email we've sent you, then sign in here.")});
+window.addEventListener("hashchange",()=>{view=V[location.hash]||"up";render()});
+
+if(!window.supabase||!cfg.url||!cfg.anonKey||cfg.url.includes("YOUR-PROJECT")){st.textContent="Almost there: put your Supabase URL and publishable key in config.js (see the setup guide).";render()}
+else{
+  db=window.supabase.createClient(cfg.url,cfg.anonKey);
+  db.auth.getSession().then(({data})=>whoAmI(data.session));
+  db.auth.onAuthStateChange((ev,s)=>{if(ev==="SIGNED_IN"&&(!session||session.user.id!==s.user.id))whoAmI(s);if(ev==="SIGNED_OUT")whoAmI(null)});
+  setInterval(()=>{if(document.visibilityState==="visible")loadAll()},90000);
+  if(pendingJoin)st.textContent="You've been invited to a league. Sign in or create an account to join.";
+}
+}
+</script>
+</body>
+</html>

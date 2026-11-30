@@ -1,0 +1,32 @@
+name: Weekly fixtures and results
+
+on:
+  schedule:
+    - cron: "0 23 * * 0"     # Sundays 23:00 UTC (11pm UK in winter, midnight in summer)
+  workflow_dispatch: {}      # lets you run it any time from the Actions tab
+
+permissions:
+  contents: write            # only used to save last-run.txt so GitHub keeps the schedule switched on
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Pull fixtures and results into Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+        run: python updater/update.py
+      - name: Keep the schedule alive
+        run: |
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > updater/last-run.txt
+          git config user.name "weekly-updater"
+          git config user.email "actions@users.noreply.github.com"
+          git add updater/last-run.txt
+          git commit -m "Weekly update $(date -u +%F)" || true
+          git push || true
