@@ -109,6 +109,42 @@ details.others summary{cursor:pointer;color:var(--mute);min-height:32px}
 .fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .fig .none{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
 .empty{color:var(--mute);padding:24px 0}
+/* ---------- stats page: broadcast graphics ---------- */
+.viz{--vbg:#0b1410;background:radial-gradient(1200px 500px at 10% -10%,#163d2c 0,transparent 60%),radial-gradient(900px 500px at 110% 10%,#2a2410 0,transparent 55%),linear-gradient(#0b1410,#0a0f0d);color:#e9efe9;border-radius:16px;padding:clamp(14px,3vw,26px);display:grid;gap:16px;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(#e8b931,#4cc38a)}
+.kpi span{display:block;font:700 13px "Barlow Condensed";letter-spacing:.08em;text-transform:uppercase;color:#9fb0a8}
+.kpi b{display:block;font:800 clamp(30px,5vw,40px)/1.05 "Barlow Condensed";color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 22px rgba(232,185,49,.25)}
+.kpi em{font-style:normal;font-size:13px;color:#8a968f}
+.kpi.form{grid-column:span 2}.spark{margin-top:4px}
+@media(max-width:600px){.kpi.form{grid-column:span 1}}
+.vcard{background:linear-gradient(170deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px 16px 12px;backdrop-filter:blur(2px)}
+.vcard h3{margin:0;font:800 22px "Barlow Condensed";letter-spacing:.03em;text-transform:uppercase;color:#fff}
+.vcard h4{margin:14px 0 6px;font:700 14px "Barlow Condensed";letter-spacing:.08em;text-transform:uppercase;color:#9fb0a8}
+.vsub{margin:2px 0 10px;font-size:14px;color:#9fb0a8;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:-6px}.sw.ln{height:0;border-top:3px solid;border-radius:0;width:16px}
+.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.vgrid{grid-template-columns:1fr}}
+.vfig{position:relative;height:260px}.vfig.tall{height:340px}.vfig.donut{height:240px}
+.vfig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;font-family:Barlow,system-ui,sans-serif}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.6s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.grow{transform-box:fill-box;transform-origin:bottom;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleY(0)}}
+@media(prefers-reduced-motion:reduce){.draw,.grow{animation:none;stroke-dashoffset:0}}
+.hb{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) 40px;gap:10px;align-items:center;margin:5px 0;font-size:14px}
+.hn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.hbar{height:12px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}.hbar i{display:block;height:100%;border-radius:6px}
+.tb{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}.tl{font-weight:600}
+.tbar{display:flex;height:26px;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.06)}
+.tbar i{display:grid;place-items:center;font:700 13px Barlow;font-style:normal;color:#0b1410}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:5px 12px;font-size:14px}
+.chip b{font:800 17px "Barlow Condensed";color:#ffd76a}.chip em{font-style:normal;color:#4cc38a}
+.heat{overflow-x:auto}.hgrid{display:grid;gap:3px;min-width:560px;font-size:12px}
+.hx{color:#7f8d86;white-space:nowrap;font-size:11px}.hy{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px;align-self:center;color:#dfe7e2}.hy.me{color:#ffd76a;font-weight:800}
+.hc{height:24px;border-radius:4px;display:grid;place-items:center;font-weight:700;color:rgba(0,0,0,.75);font-variant-numeric:tabular-nums}
+
 .welcome{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin:10px 0}
 .welcome h2{margin-top:0}
 @media(max-width:700px){.charts{grid-template-columns:1fr}}
@@ -158,7 +194,7 @@ details.others summary{cursor:pointer;color:var(--mute);min-height:32px}
   <button class="tab" role="tab" data-v="up">Picks</button>
   <button class="tab" role="tab" data-v="res">Results</button>
   <button class="tab" role="tab" data-v="tbl">League</button>
-  <button class="tab" role="tab" data-v="chart">Charts</button>
+  <button class="tab" role="tab" data-v="chart">Stats</button>
   <button class="tab" role="tab" data-v="pl">Premier League table</button>
 </div></nav>
 <main>
@@ -295,34 +331,133 @@ function renderTable(){
   ${rows.map(r=>`<tr class="${r.id===me.id?"you":""}"><td class="ps">${r.pos}</td><td class="tm">${esc(r.name)}${r.id===me.id?" (you)":""}</td><td>${r.played}</td><td>${r.ex}</td><td>${r.rs}</td><td>${r.last}</td><td class="pt">${r.pts}</td></tr>`).join("")}
   </tbody></table></div><p class="tnote">Ties are split by exact scores. Points only count for games you picked.</p>`;
 }
-function renderCharts(){
-  $("#list").innerHTML=`<div class="charts">
-    <div class="chart"><h3>Your points per week</h3><div class="key"><span><i style="background:var(--c1)"></i>You</span><span><i style="background:var(--c3)"></i>League average</span><span><i style="background:var(--c2)"></i>Best that week</span></div><div class="fig" id="fW"></div></div>
-    <div class="chart"><h3>Running total</h3><div class="key"><span><i style="background:var(--c1)"></i>You</span><span><i style="background:var(--c2)"></i>Leader</span><span><i style="background:var(--c3)"></i>League average</span></div><div class="fig" id="fC"></div></div></div>
-    <p class="tnote">The average counts everyone in ${esc(cur.name)}, including weeks they didn't play.</p>`;
-  drawCharts();chartRO.disconnect();chartRO.observe($("#fW"));chartRO.observe($("#fC"));
+/* ---------- stats & charts (broadcast style) ---------- */
+const PAL=["#4cc38a","#5aa9e6","#e86a6a","#b48cf2","#f29f4c","#8fd3c7","#e6e05a","#f27bb5"];
+const ME_C="#e8b931";
+function colourFor(id,order){if(id===me.id)return ME_C;const i=order.indexOf(id);return PAL[(i<0?0:i)%PAL.length]}
+function seasonData(){
+  const scored=fixtures.filter(hasScore).sort((a,b)=>ko(a)-ko(b));
+  const wks=[...new Set(scored.map(f=>weekOf(f.date)))].sort();
+  const per=new Map(members.map(m=>[m.id,wks.map(()=>0)]));
+  for(const f of scored){const i=wks.indexOf(weekOf(f.date));for(const m of members){const s=pts(f,pick(f.id,m.id));if(s)per.get(m.id)[i]+=s}}
+  const cum=new Map([...per].map(([id,a])=>{let t=0;return [id,a.map(v=>t+=v)]}));
+  const rank=new Map(members.map(m=>[m.id,[]]));
+  wks.forEach((_,i)=>{const order=[...cum].sort((a,b)=>b[1][i]-a[1][i]);let pos=0,prev=null;order.forEach(([id,a],k)=>{if(prev===null||a[i]!==prev)pos=k+1;prev=a[i];rank.get(id).push(pos)})});
+  return {scored,wks,per,cum,rank};
 }
-const chartRO=new ResizeObserver(()=>drawCharts());
-function axis(W,H,L,B,top){const step=top<=6?1:top<=12?2:top<=30?5:top<=60?10:top<=150?25:50;let s="";for(let v=0;v<=top;v+=step){const y=H-B-(v/top)*(H-B-10);s+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`}return s}
-function drawCharts(){
-  const fw=$("#fW"),fc=$("#fC");if(!fw||!fc||!me||!cur)return;
-  const {wks,per}=weekly();
-  if(!wks.length){fw.innerHTML=fc.innerHTML=`<div class="none">No results yet</div>`;return}
-  const n=wks.length,mine=per.get(me.id)||wks.map(()=>0),all=[...per.values()];
-  const avg=wks.map((_,i)=>all.reduce((s,a)=>s+a[i],0)/all.length),best=wks.map((_,i)=>Math.max(...all.map(a=>a[i])));
-  {const W=fw.clientWidth,H=fw.clientHeight,L=28,B=24,top=Math.max(3,...best),gw=(W-L)/n,bw=Math.min(16,gw*.28),y=v=>H-B-(v/top)*(H-B-10),ls=Math.max(1,Math.ceil(n/(W<420?4:7)));
-    let g=axis(W,H,L,B,top);
-    wks.forEach((w,i)=>{const cx=L+gw*i+gw/2;
-      g+=`<rect x="${cx-bw/2}" y="${y(mine[i])}" width="${bw}" height="${H-B-y(mine[i])}" rx="3" fill="var(--c1)"><title>You: ${mine[i]}</title></rect>`;
-      if(i%ls===0)g+=`<text x="${cx}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(shortDate(w))}</text>`});
-    for(const [s,c,d] of [[avg,"var(--c3)","4 3"],[best,"var(--c2)",""]])g+=`<polyline fill="none" stroke="${c}" stroke-width="2.5" ${d?`stroke-dasharray="${d}"`:""} points="${s.map((v,i)=>(L+gw*i+gw/2)+","+y(v)).join(" ")}"/>`;
-    fw.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Your points per week">${g}</svg>`}
-  {const cum=a=>{let t=0;return a.map(v=>t+=v)},cm=cum(mine),cavg=cum(avg),tots=all.map(cum),leadIdx=tots.reduce((b,a,i)=>a[n-1]>tots[b][n-1]?i:b,0),cl=tots[leadIdx];
-    const W=fc.clientWidth,H=fc.clientHeight,L=34,B=24,R=14,raw=Math.max(3,cl[n-1],cm[n-1]),top=Math.ceil(raw/10)*10||10,x=i=>n===1?(L+W-R)/2:L+8+(i/(n-1))*(W-L-R-16),y=v=>H-B-(v/top)*(H-B-10),ls=Math.max(1,Math.ceil(n/(W<420?4:7)));
-    let g=axis(W,H,L,B,top);
-    for(const [s,c,d] of [[cavg,"var(--c3)","4 3"],[cl,"var(--c2)",""],[cm,"var(--c1)",""]]){g+=`<polyline fill="none" stroke="${c}" stroke-width="3" ${d?`stroke-dasharray="${d}"`:""} points="${s.map((v,i)=>x(i)+","+y(v)).join(" ")}"/>`;g+=`<text x="${x(n-1)}" y="${y(s[n-1])-8}" text-anchor="end" font-size="12" font-weight="700" fill="${c}">${Math.round(s[n-1])}</text>`}
-    wks.forEach((w,i)=>{if((i%ls===0&&n-1-i>=ls/2)||i===n-1)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(shortDate(w))}</text>`});
-    fc.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Running total">${g}</svg>`}
+function myStats(sd){
+  const mine=sd.scored.map(f=>({f,p:pick(f.id,me.id)})).filter(x=>x.p).map(x=>({...x,s:pts(x.f,x.p)}));
+  const n=mine.length,ex=mine.filter(x=>x.s===3).length,rs=mine.filter(x=>x.s===1).length,tot=ex*3+rs;
+  let streak=0;for(let i=mine.length-1;i>=0&&mine[i].s>0;i--)streak++;
+  const wk=sd.per.get(me.id)||[],best=wk.length?Math.max(...wk):0,bestWk=best?sd.wks[wk.indexOf(best)]:null;
+  const team=new Map();for(const x of mine)for(const t of [x.f.home,x.f.away]){const r=team.get(t)||{t,n:0,p:0};r.n++;r.p+=x.s;team.set(t,r)}
+  const teams=[...team.values()].filter(r=>r.n>=3).map(r=>({...r,avg:r.p/r.n})).sort((a,b)=>b.avg-a.avg||b.n-a.n);
+  const res=(h,a)=>h>a?0:h===a?1:2,you=[0,0,0],real=[0,0,0];for(const x of mine){you[res(x.p.h,x.p.a)]++;real[res(x.f.hs,x.f.as)]++}
+  const sl=new Map();for(const x of mine){const k=`${x.p.h}–${x.p.a}`;const r=sl.get(k)||{k,n:0,hit:0};r.n++;if(x.s===3)r.hit++;sl.set(k,r)}
+  return {mine,n,ex,rs,tot,streak,best,bestWk,teams,you,real,lines:[...sl.values()].sort((a,b)=>b.n-a.n).slice(0,6),form:wk.slice(-8)};
+}
+function renderCharts(){
+  const sd=seasonData();
+  if(!sd.wks.length){$("#list").innerHTML=`<p class="empty">No results yet – the charts fill in once games have been played.</p>`;return}
+  const s=myStats(sd),pct=v=>s.n?Math.round(100*v/s.n)+"%":"–";
+  $("#list").innerHTML=`<section class="viz">
+   <div class="kpis">
+    <div class="kpi"><span>Points per game</span><b>${s.n?(s.tot/s.n).toFixed(2):"–"}</b><em>${s.n} games picked</em></div>
+    <div class="kpi"><span>Exact scores</span><b>${pct(s.ex)}</b><em>${s.ex} spot on</em></div>
+    <div class="kpi"><span>Right result</span><b>${pct(s.ex+s.rs)}</b><em>incl. exact scores</em></div>
+    <div class="kpi"><span>Best week</span><b>${s.best}</b><em>${s.bestWk?"w/c "+esc(shortDate(s.bestWk)):"–"}</em></div>
+    <div class="kpi"><span>Scoring streak</span><b>${s.streak}</b><em>games in a row</em></div>
+    <div class="kpi form"><span>Form, last 8 weeks</span><div class="spark" id="vSpark"></div></div>
+   </div>
+   <div class="vcard wide"><h3>The title race</h3><p class="vsub">Running points total – top five and you</p><div class="vfig tall" id="vRace"></div></div>
+   <div class="vgrid">
+    <div class="vcard"><h3>Week by week</h3><p class="vsub"><i class="sw" style="background:${ME_C}"></i>You <i class="sw ln" style="border-color:#8a968f"></i>League average <i class="sw ln" style="border-color:#4cc38a"></i>Best that week</p><div class="vfig" id="vWeek"></div></div>
+    <div class="vcard"><h3>How your picks land</h3><p class="vsub">Every pick you've made this season</p><div class="vfig donut" id="vDonut"></div></div>
+   </div>
+   <div class="vcard wide"><h3>League position, week by week</h3><p class="vsub">Where everyone sat after each week (top eight and you)</p><div class="vfig tall" id="vBump"></div></div>
+   <div class="vgrid">
+    <div class="vcard"><h3>Teams you read best &amp; worst</h3><p class="vsub">Average points from games involving each club (3+ games)</p><div id="vTeams"></div></div>
+    <div class="vcard"><h3>Your tendencies</h3><p class="vsub">What you predict against what actually happens</p><div id="vTend"></div><h4>Favourite scorelines</h4><div id="vLines"></div></div>
+   </div>
+   <div class="vcard wide"><h3>League heatmap</h3><p class="vsub">Points per player per week – the brighter, the better</p><div class="heat" id="vHeat"></div></div>
+  </section>`;
+  drawViz();vizRO.disconnect();document.querySelectorAll(".vfig").forEach(e=>vizRO.observe(e));
+}
+const vizRO=new ResizeObserver(()=>drawViz(true));
+const chartRO={disconnect(){},observe(){}};
+function drawCharts(){}
+function vAxis(W,L,R,top,y,step){let g="";for(let v=0;v<=top;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.07)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#7f8d86">${v}</text>`;return g}
+const niceStep=t=>t<=6?1:t<=12?2:t<=30?5:t<=60?10:t<=150?25:t<=300?50:100;
+function endLabels(items,minGap,lo,hi){items.sort((a,b)=>a.y-b.y);for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<minGap)items[i].y=items[i-1].y+minGap;
+  const over=items.length?items[items.length-1].y-hi:0;if(over>0)items.forEach(it=>it.y-=over);for(let i=items.length-2;i>=0;i--)if(items[i+1].y-items[i].y<minGap)items[i].y=items[i+1].y-minGap;return items}
+function drawViz(resize){
+  if(!$("#vRace"))return;
+  const sd=seasonData(),s=myStats(sd),n=sd.wks.length,anim=!resize&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const final=[...sd.cum].map(([id,a])=>({id,v:a[n-1]})).sort((a,b)=>b.v-a.v),order=final.map(x=>x.id);
+  const lab=i=>esc(shortDate(sd.wks[i])),ticks=(W)=>Math.max(1,Math.ceil(n/(W<480?4:8)));
+  const draw=d=>anim?` class="draw" style="--len:${d}"`:"";
+  /* spark */
+  {const el=$("#vSpark"),W=el.clientWidth||160,H=44,f=s.form.length?s.form:[0],mx=Math.max(3,...f),x=i=>f.length===1?W/2:4+i*(W-8)/(f.length-1),y=v=>H-6-(v/mx)*(H-14);
+   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}"><defs><linearGradient id="gS" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${ME_C}" stop-opacity=".45"/><stop offset="1" stop-color="${ME_C}" stop-opacity="0"/></linearGradient></defs>
+   <path d="M${x(0)},${H} ${f.map((v,i)=>`L${x(i)},${y(v)}`).join(" ")} L${x(f.length-1)},${H}Z" fill="url(#gS)"/><polyline points="${f.map((v,i)=>x(i)+","+y(v)).join(" ")}" fill="none" stroke="${ME_C}" stroke-width="2.5"/>${f.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="2.5" fill="${ME_C}"><title>${v} pts</title></circle>`).join("")}</svg>`}
+  /* race */
+  {const el=$("#vRace"),W=el.clientWidth,H=el.clientHeight,L=40,R=W<480?70:110,T=14,B=26;
+   const show=[...new Set([...order.slice(0,5),me.id])];const top=Math.max(10,...show.map(id=>sd.cum.get(id)[n-1])),st=niceStep(top),tp=Math.ceil(top/st)*st;
+   const x=i=>n===1?L+(W-L-R)/2:L+i*(W-L-R)/(n-1),y=v=>H-B-(v/tp)*(H-B-T);
+   let g=`<defs>${show.map((id,k)=>`<linearGradient id="gR${k}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${colourFor(id,order)}" stop-opacity="${id===me.id?.28:.12}"/><stop offset="1" stop-color="${colourFor(id,order)}" stop-opacity="0"/></linearGradient>`).join("")}<filter id="glow"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+   g+=vAxis(W,L,R,tp,y,st);
+   const tk=ticks(W);sd.wks.forEach((w,i)=>{if((i%tk===0&&n-1-i>tk/2)||i===n-1)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="#7f8d86">${lab(i)}</text>`});
+   const labels=[];
+   [...show].reverse().forEach(id=>{const a=sd.cum.get(id),k=show.indexOf(id),c=colourFor(id,order),pts_=a.map((v,i)=>`${x(i)},${y(v)}`).join(" "),isMe=id===me.id;
+     g+=`<path d="M${x(0)},${H-B} L${pts_.replace(/ /g," L")} L${x(n-1)},${H-B}Z" fill="url(#gR${k})"/>`;
+     g+=`<polyline points="${pts_}" fill="none" stroke="${c}" stroke-width="${isMe?3.5:2.2}" stroke-linejoin="round" ${isMe?'filter="url(#glow)"':""}${draw(2400)}/>`;
+     g+=`<circle cx="${x(n-1)}" cy="${y(a[n-1])}" r="${isMe?5:4}" fill="${c}"/>`;
+     labels.push({y:y(a[n-1]),t:`${isMe?"You":nameOf(id)} ${a[n-1]}`,c,isMe})});
+   endLabels(labels,15,T,H-B).forEach(l=>g+=`<text x="${x(n-1)+10}" y="${l.y+4}" font-size="12.5" font-weight="${l.isMe?800:600}" fill="${l.c}">${esc(l.t.length>14&&W<480?l.t.slice(0,12)+"…":l.t)}</text>`);
+   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Title race">${g}</svg>`}
+  /* weekly */
+  {const el=$("#vWeek"),W=el.clientWidth,H=el.clientHeight,L=32,R=8,T=10,B=26,all=[...sd.per.values()],mine=sd.per.get(me.id)||sd.wks.map(()=>0);
+   const avg=sd.wks.map((_,i)=>all.reduce((t,a)=>t+a[i],0)/all.length),best=sd.wks.map((_,i)=>Math.max(...all.map(a=>a[i])));
+   const top=Math.max(4,...best),st=niceStep(top),tp=Math.ceil(top/st)*st,gw=(W-L-R)/n,bw=Math.max(3,Math.min(18,gw*.55)),cx=i=>L+gw*i+gw/2,y=v=>H-B-(v/tp)*(H-B-T);
+   let g=`<defs><linearGradient id="gB" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset="1" stop-color="#c08f12"/></linearGradient></defs>`+vAxis(W,L,R,tp,y,st);
+   mine.forEach((v,i)=>{g+=`<rect x="${cx(i)-bw/2}" y="${y(v)}" width="${bw}" height="${Math.max(0,H-B-y(v))}" rx="3" fill="url(#gB)"${anim?` class="grow" style="animation-delay:${i*25}ms"`:""}><title>w/c ${lab(i)}: you ${v}, average ${avg[i].toFixed(1)}, best ${best[i]}</title></rect>`});
+   g+=`<polyline points="${best.map((v,i)=>cx(i)+","+y(v)).join(" ")}" fill="none" stroke="#4cc38a" stroke-width="2"/>`;
+   g+=`<polyline points="${avg.map((v,i)=>cx(i)+","+y(v)).join(" ")}" fill="none" stroke="#8a968f" stroke-width="2" stroke-dasharray="5 4"/>`;
+   const tk=ticks(W);sd.wks.forEach((w,i)=>{if(i%tk===0)g+=`<text x="${cx(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="#7f8d86">${lab(i)}</text>`});
+   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly points">${g}</svg>`}
+  /* donut */
+  {const el=$("#vDonut"),W=el.clientWidth,H=el.clientHeight,r=Math.min(W*.36,H*.4),cx=W<420?W/2:W*.34,cy=H/2,wrong=s.n-s.ex-s.rs,seg=[[s.ex,"#e8b931","Exact score"],[s.rs,"#4cc38a","Right result"],[wrong,"#3a4741","Wrong"]],C=2*Math.PI*r;
+   let off=0,g=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1c2823" stroke-width="${r*.32}"/>`;
+   if(s.n)seg.forEach(([v,c])=>{const len=C*v/s.n;g+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-width="${r*.32}" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})"/>`;off+=len});
+   g+=`<text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="${Math.round(r*.42)}" font-weight="800" fill="#fff" font-family="Barlow Condensed">${s.n?Math.round(100*(s.ex+s.rs)/s.n):0}%</text><text x="${cx}" y="${cy+r*.3}" text-anchor="middle" font-size="12" fill="#9fb0a8">right result</text>`;
+   const lx=W<420?16:W*.66,ly=W<420?cy+r+28:cy-36;
+   seg.forEach(([v,c,t],i)=>{const yy=W<420?ly:ly+i*30,xx=W<420?lx+i*(W/3):lx;g+=`<rect x="${xx}" y="${yy-10}" width="12" height="12" rx="3" fill="${c}"/><text x="${xx+18}" y="${yy}" font-size="13" fill="#dfe7e2">${t}</text><text x="${xx+18}" y="${yy+15}" font-size="12" fill="#8a968f">${v} · ${s.n?Math.round(100*v/s.n):0}%</text>`});
+   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="How your picks land">${g}</svg>`}
+  /* bump */
+  {const el=$("#vBump"),W=el.clientWidth,H=el.clientHeight,L=34,R=W<480?70:110,T=14,B=26,show=[...new Set([...order.slice(0,8),me.id])],maxR=Math.max(...show.map(id=>Math.max(...sd.rank.get(id)))),N=Math.max(maxR,2);
+   const x=i=>n===1?L+(W-L-R)/2:L+i*(W-L-R)/(n-1),y=r=>T+(r-1)*(H-B-T)/(N-1);
+   let g="";for(let r=1;r<=N;r+=N>12?2:1)g+=`<line x1="${L}" x2="${W-R}" y1="${y(r)}" y2="${y(r)}" stroke="rgba(255,255,255,.06)"/><text x="${L-8}" y="${y(r)+4}" text-anchor="end" font-size="11" fill="#7f8d86">${r}</text>`;
+   const tk=ticks(W);sd.wks.forEach((w,i)=>{if((i%tk===0&&n-1-i>tk/2)||i===n-1)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="#7f8d86">${lab(i)}</text>`});
+   const labels=[];
+   [...show].reverse().forEach(id=>{const a=sd.rank.get(id),c=colourFor(id,order),isMe=id===me.id;
+     g+=`<polyline points="${a.map((v,i)=>x(i)+","+y(v)).join(" ")}" fill="none" stroke="${c}" stroke-width="${isMe?4:2.4}" stroke-linejoin="round" stroke-linecap="round" opacity="${isMe?1:.9}"${draw(2400)}/>`;
+     if(n<=24)a.forEach((v,i)=>g+=`<circle cx="${x(i)}" cy="${y(v)}" r="${isMe?3.5:2.5}" fill="${c}"><title>${esc(isMe?"You":nameOf(id))}: ${ordinal(v)} after w/c ${lab(i)}</title></circle>`);
+     labels.push({y:y(a[n-1]),t:`${ordinal(a[n-1])} ${isMe?"You":nameOf(id)}`,c,isMe})});
+   endLabels(labels,14,T,H-B).forEach(l=>g+=`<text x="${x(n-1)+10}" y="${l.y+4}" font-size="12" font-weight="${l.isMe?800:600}" fill="${l.c}">${esc(l.t.length>15&&W<480?l.t.slice(0,13)+"…":l.t)}</text>`);
+   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="League position by week">${g}</svg>`}
+  /* teams */
+  {const el=$("#vTeams"),t=s.teams;if(!t.length){el.innerHTML=`<p class="vsub">Not enough games yet.</p>`}else{
+   const bestT=t.slice(0,5),worstT=t.slice(-5).reverse().filter(r=>!bestT.includes(r)),row=(r,c)=>`<div class="hb"><span class="hn">${esc(r.t)}</span><span class="hbar"><i style="width:${Math.round(100*r.avg/3)}%;background:${c}"></i></span><span class="hv">${r.avg.toFixed(2)}</span></div>`;
+   el.innerHTML=`<h4>Best</h4>${bestT.map(r=>row(r,"linear-gradient(90deg,#2e9e68,#4cc38a)")).join("")}<h4>Worst</h4>${worstT.map(r=>row(r,"linear-gradient(90deg,#a8222a,#e86a6a)")).join("")}`}}
+  /* tendencies */
+  {const el=$("#vTend"),tot=a=>a.reduce((x,y)=>x+y,0)||1,bar=(a,lbl)=>`<div class="tb"><span class="tl">${lbl}</span><span class="tbar">${a.map((v,i)=>`<i style="width:${100*v/tot(a)}%;background:${["#5aa9e6","#9aa5a0","#e86a6a"][i]}" title="${["Home win","Draw","Away win"][i]}: ${Math.round(100*v/tot(a))}%">${v/tot(a)>.12?Math.round(100*v/tot(a))+"%":""}</i>`).join("")}</span></div>`;
+   el.innerHTML=bar(s.you,"You")+bar(s.real,"Reality")+`<p class="vsub key3"><i class="sw" style="background:#5aa9e6"></i>Home win <i class="sw" style="background:#9aa5a0"></i>Draw <i class="sw" style="background:#e86a6a"></i>Away win</p>`;
+   $("#vLines").innerHTML=s.lines.length?`<div class="chips">${s.lines.map(l=>`<span class="chip"><b>${l.k}</b> ×${l.n}${l.hit?` · <em>${l.hit} landed</em>`:""}</span>`).join("")}</div>`:`<p class="vsub">No picks yet.</p>`}
+  /* heatmap */
+  {const el=$("#vHeat"),rows=order.slice(0,20);if(!rows.includes(me.id))rows.push(me.id);const mx=Math.max(1,...rows.flatMap(id=>sd.per.get(id)));
+   const col=v=>{const t=v/mx;return v===0?"#16201c":`hsl(${45-t*10} ${60+t*35}% ${18+t*42}%)`};
+   el.innerHTML=`<div class="hgrid" style="grid-template-columns:minmax(90px,150px) repeat(${n},minmax(22px,1fr))"><span></span>${sd.wks.map((w,i)=>`<span class="hx">${i%ticks(el.clientWidth||600)===0?lab(i):""}</span>`).join("")}
+    ${rows.map(id=>`<span class="hy${id===me.id?" me":""}">${esc(id===me.id?"You":nameOf(id))}</span>${sd.per.get(id).map((v,i)=>`<span class="hc" style="background:${col(v)}" title="${esc(id===me.id?"You":nameOf(id))}, w/c ${lab(i)}: ${v} pts">${v||""}</span>`).join("")}`).join("")}</div>`}
 }
 function leagueTable(score){
   const t=new Map(),row=n=>{if(!t.has(n))t.set(n,{n,p:0,w:0,d:0,l:0,gf:0,ga:0});return t.get(n)};
