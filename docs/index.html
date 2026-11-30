@@ -27,7 +27,7 @@ h1,h2,h3,.tab,.time,.big{font-family:"Barlow Condensed",Barlow,sans-serif}
 button,input,select{font:inherit}
 .board{background:repeating-linear-gradient(90deg,var(--pitch) 0 70px,var(--pitch2) 70px 140px);color:var(--chalk);padding:clamp(22px,4vw,40px) max(5vw,16px) 26px}
 .in{max-width:1000px;margin:0 auto}
-.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 h1{margin:0;font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800}
 .sub{margin:2px 0 0;opacity:.85;font-size:15px}
 .acct{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}
@@ -117,7 +117,7 @@ details.others summary{cursor:pointer;color:var(--mute);min-height:32px}
 </head>
 <body>
 <header class="board"><div class="in">
-  <div class="top">
+  <div class="topbar">
     <div><h1>Predictions League</h1><p class="sub">Premier League and Boro score predictions with your mates</p></div>
     <div class="acct" id="acct"></div>
   </div>
